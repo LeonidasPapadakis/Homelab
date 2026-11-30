@@ -1,23 +1,23 @@
 # ollama
 
-LLM inference with 4x 32gb Tesla V100s. ollama runs in a single VM, with LiteLLM and OpenWebUI in front that show a single API and web UI.
+LLM inference with 4x 32gb Tesla V100s. ollama runs in a VM, with LiteLLM and OpenWebUI in front that show a single API and web UI.
 
 ## Why ollama at all
-The V100s are Volta, which newer inference platforms have been dropping support for while llama.cpp (what ollama runs on) still supports them. The cards also have no NVLink, so tensor parallelism across GPUs isn't on the menu. What I do have is llama.cpp splitting the model's layers across the four cards, which runs fine over plain PCIe, although slower than NVLink would be. Given this hardware, my realistic options were ollama or llama.cpp directly, and ollama won because packaging, model management and the API were already done.
+The V100s are Volta, which newer inference platforms have been dropping support for while llama.cpp (what ollama runs on) still supports them. The cards also have no NVLink, so tensor parallelism across GPUs isn't on the menu. What I do have is llama.cpp splitting the model's layers across the four cards, which runs fine over plain PCIe, although slower than NVLink would be. Given this hardware, my realistic options were ollama or llama.cpp directly, and I chose ollama for simplicty. I plan to migrate to llama.cpp in the future for quicker access to new features.
 
 ## Settings
 The environment I run ollama with:
 
 ```ini
 [Service]
-Environment="OLLAMA_HOST=0.0.0.0:11434" # firewall decides who connects, not ollama
-Environment="OLLAMA_KEEP_ALIVE=-1" # re-loading a 100GB model per request means minutes of latency until generation starts
+Environment="OLLAMA_HOST=0.0.0.0:11434" # access control enforced by opnsense
+Environment="OLLAMA_KEEP_ALIVE=-1" # re-loading models per request means minutes of latency until generation starts
 Environment="OLLAMA_MAX_LOADED_MODELS=1" # ensures VRAM reserved for context isn't stolen by a second model
 Environment="OLLAMA_NUM_PARALLEL=2" # two agents may share one model at once, can be raised if VRAM budget allows
 ```
 
 ## What runs on it
-The 112GB model below is split across the 4x32GB of VRAM:
+Qwen 3.8 Flash-Next at Q4 is split across the 4x32GB of VRAM:
 
 ```
 ~# ollama list
